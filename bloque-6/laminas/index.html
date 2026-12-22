@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Códice Fortress · Bloque 6 — Dossier Visual Interactivo (18 láminas)</title>
+  <meta name="description" content="Horizonte 2027–2028: La carrera entre el escudo y la brecha. Acceso directo sin registro a las 18 láminas interactivas del Bloque 6 de Códice Fortress.">
+  <meta property="og:title" content="Códice Fortress · Bloque 6 — Dossier Visual (18 láminas)">
+  <meta property="og:description" content="Pulsa y navega por las 18 láminas interactivas del Horizonte 2027–2028. Sin registro, directo desde móvil o PC.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="01.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a0f;
+      --bg-elev: #0e131b;
+      --card: #111722;
+      --card-hover: #161f2e;
+      --border: #222c3d;
+      --border-strong: #33435c;
+      --text: #edf2f7;
+      --text-muted: #98a6ba;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.12);
+      --accent-red: #f87171;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-serif: 'Source Serif 4', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --max-w: 1240px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.08), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 85% 15%, rgba(245, 158, 11, 0.06), transparent 60%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* HERO */
+    .hero {
+      max-width: 820px;
+      margin-bottom: 26px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      font-size: clamp(0.98rem, 1.5vw, 1.08rem);
+      color: var(--text-muted);
+      max-width: 64ch;
+    }
+    .hero p strong { color: var(--text); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: var(--accent-cyan); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent-amber);
+      color: #0b0e14;
+      border-color: var(--accent-amber);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; color: #0b0e14; }
+    .btn.is-active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* CONTROLS: FILTERS + VIEW MODE */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0 18px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 140ms ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip[aria-pressed="true"] {
+      background: var(--text);
+      color: #070a0f;
+      border-color: var(--text);
+    }
+    .view-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .view-btn {
+      min-height: 34px;
+      padding: 5px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .view-btn[aria-pressed="true"] {
+      background: var(--card-hover);
+      color: var(--accent-cyan);
+    }
+
+    /* GALLERY GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: 18px;
+    }
+    .slide-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+    }
+    .slide-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .slide-media {
+      position: relative;
+      width: 100%;
+      background: #05070b;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .slide-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(7, 10, 15, 0.86);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+    .slide-body {
+      padding: 13px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slide-part {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+    }
+    .slide-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .slide-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      margin: 0;
+    }
+    .slide-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* VERTICAL READING MODE */
+    .grid.is-vertical {
+      grid-template-columns: 1fr;
+      max-width: 820px;
+      margin: 0 auto;
+      gap: 28px;
+    }
+    .grid.is-vertical .slide-card:hover { transform: none; }
+    .grid.is-vertical .slide-body {
+      order: -1;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .grid.is-vertical .slide-media { border-bottom: none; }
+    .grid.is-vertical .slide-title { font-size: 1.28rem; }
+
+    /* MISSING FILE FALLBACK */
+    .missing-box {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .missing-box strong { color: var(--accent-amber); display: block; margin-bottom: 4px; }
+
+    /* LIGHTBOX VIEWER */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 7, 11, 0.96);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+    }
+    .lightbox.is-open { display: flex; }
+
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 19, 27, 0.95);
+    }
+    .lb-info { min-width: 0; }
+    .lb-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-amber);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .lb-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .lb-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lb-btn {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .lb-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .lb-btn-close:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+    .lb-progress {
+      height: 3px;
+      width: 100%;
+      background: var(--border);
+    }
+    .lb-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-cyan));
+      width: 0%;
+      transition: width 220ms ease;
+    }
+
+    .lb-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 14px;
+      touch-action: pan-y pinch-zoom;
+    }
+    .lb-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+      transition: transform 200ms ease;
+      cursor: zoom-in;
+      user-select: none;
+    }
+    .lb-stage.is-zoomed {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .lb-stage.is-zoomed .lb-img {
+      max-width: none;
+      max-height: none;
+      width: 175%;
+      min-width: 820px;
+      cursor: zoom-out;
+      margin: auto;
+    }
+
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 62px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(14, 19, 27, 0.82);
+      color: var(--text);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      z-index: 10000;
+    }
+    .lb-nav:hover { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+
+    .lb-thumbs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(14, 19, 27, 0.96);
+    }
+    .lb-thumb {
+      flex: 0 0 auto;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 5px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-thumb.is-active {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    footer strong { color: var(--text); }
+    .foot-brand {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .shell { padding: 14px 12px 48px; }
+      .lb-nav { width: 38px; height: 50px; font-size: 1.25rem; }
+      .lb-prev { left: 6px; }
+      .lb-next { right: 6px; }
+      .lb-tools .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="badge">Códice Fortress · Bloque 6</span>
+        <span class="meta">Corte documental: 3 nov. 2026</span>
+      </div>
+      <span class="meta">18 láminas · Sin registro</span>
+    </header>
+
+    <section class="hero">
+      <h1>Horizonte 2027–2028: la carrera entre el escudo y la brecha</h1>
+      <p>
+        <strong>Dossier visual completo en acceso directo.</strong> Sin cuentas, sin descargas ni registros: pulsa cualquier lámina para abrirla en pantalla completa, hacer zoom, deslizar con el dedo o usar las flechas del teclado.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="openLightbox(0)">▶ Abrir visor interactivo</button>
+        <a class="btn" href="../">↗ Informe con mapa y gráficos</a>
+        <button type="button" class="btn" id="copyBtn" onclick="copyShareLink()">⧉ Copiar enlace</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filtrar por parte" id="filterBar"></div>
+      <div class="view-switch" role="group" aria-label="Modo de lectura">
+        <button type="button" class="view-btn" id="btnGrid" aria-pressed="true" onclick="setViewMode('grid')">▦ Cuadrícula</button>
+        <button type="button" class="view-btn" id="btnVertical" aria-pressed="false" onclick="setViewMode('vertical')">↕ Lectura continua</button>
+      </div>
+    </div>
+
+    <main id="galleryGrid" class="grid" aria-live="polite"></main>
+
+    <footer>
+      <div>
+        <div class="foot-brand"><strong>Saël Ankhara</strong> · Sistema Origen · Alquimia Sonora Urbana</div>
+        <div>La frecuencia que no aprendió vuestro idioma.</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="../">← Volver al informe Bloque 6</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de láminas">
+    <div class="lb-top">
+      <div class="lb-info">
+        <div class="lb-meta" id="lbMeta">01 / 18 · PARTE I</div>
+        <div class="lb-title" id="lbTitle">Cargando...</div>
+      </div>
+      <div class="lb-tools">
+        <button type="button" class="lb-btn" id="lbZoomBtn" onclick="toggleZoom()" title="Zoom (+ / -)">+ Zoom</button>
+        <a class="lb-btn hide-xs" id="lbDownload" download title="Descargar lámina">↓ Guardar</a>
+        <button type="button" class="lb-btn lb-btn-close" onclick="closeLightbox()" title="Cerrar (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="lb-progress"><div class="lb-progress-fill" id="lbProgressFill"></div></div>
+
+    <button type="button" class="lb-nav lb-prev" onclick="stepSlide(-1)" aria-label="Lámina anterior">‹</button>
+    <div class="lb-stage" id="lbStage">
+      <img id="lbImg" class="lb-img" alt="" onclick="toggleZoom()">
+    </div>
+    <button type="button" class="lb-nav lb-next" onclick="stepSlide(1)" aria-label="Lámina siguiente">›</button>
+
+    <div class="lb-thumbs" id="lbThumbs"></div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // Si tus archivos son todos .png o .webp, cambia solo 'jpg' aquí abajo.
+    // Igualmente el visor prueba automáticamente jpg → jpeg → png → webp si no encuentra el primero.
+    const DEFAULT_EXT = 'jpg';
+    const FALLBACK_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+
+    const SLIDES = [
+      { id: '01', part: 'PARTE I', title: 'El horizonte 2027–2028 y la línea de tiempo real', sub: 'Corte 3 nov. 2026 · La secuencia documental que conecta las alertas 2024–2028.' },
+      { id: '02', part: 'PARTE I', title: 'La brecha de velocidades', sub: 'OTAN, Plan FORTRESS (90 días), NCSC y la advertencia de Richard Horne.' },
+      { id: '03', part: 'PARTE II', title: 'Sabotaje físico-digital', sub: 'Ataques a la refrigeración de supermercados en Europa (2 nov. 2026).' },
+      { id: '04', part: 'PARTE II', title: 'Polonia y el suministro de calefacción', sub: 'CERT Polska (29 dic. 2025) y el salto de fase IT/OT señalado por Dragos.' },
+      { id: '05', part: 'PARTE III', title: 'El tablero geopolítico de 2027', sub: 'Rusia, OTAN y la zona gris sin pacto confirmado.' },
+      { id: '06', part: 'PARTE III', title: 'Taiwán y el horizonte de 2027', sub: 'Hito de modernización militar chino sin decisión de invasión.' },
+      { id: '07', part: 'PARTE III', title: 'El gasto militar mundial', sub: 'El rastro del dinero según SIPRI (abril de 2026): 2,887 billones $.' },
+      { id: '08', part: 'PARTE IV', title: 'Aceleración de la IA ofensiva y el escudo estatal', sub: 'UK AI Security Institute: duplicación de 8 a 4,7 meses.' },
+      { id: '09', part: 'PARTE IV', title: 'Autorreplicación en laboratorio', sub: 'Salto de ~5 % a >60 % en pruebas controladas y límites reales.' },
+      { id: '10', part: 'PARTE IV', title: 'La IA ofensiva ya opera en el campo real', sub: 'Microsoft, Google Threat Intelligence (<6 h) y Anthropic.' },
+      { id: '11', part: 'PARTE IV', title: '¿Quién vigila al escudo?', sub: 'Cyber Shield, proyecto DROMOS y legitimidad democrática.' },
+      { id: '12', part: 'PARTE V', title: 'España bajo presión y el muro legal de 2027', sub: 'INCIBE (+26 %) frente a Interior (-43,8 %), cifras no sumables.' },
+      { id: '13', part: 'PARTE V', title: 'El otro reloj de 2027', sub: 'Cyber Resilience Act europea (11 de diciembre de 2027).' },
+      { id: '14', part: 'PARTE VI', title: 'Los 5 escenarios de 2027 y las tres grietas', sub: 'Mapa prospectivo: escenarios 01–03.' },
+      { id: '15', part: 'PARTE VI', title: 'Escenarios y señales verificables', sub: '04 Crisis de confianza · 05 Mejora de la resiliencia.' },
+      { id: '16', part: 'PARTE VI', title: 'Tres grietas profundas detrás de estos preparativos', sub: 'Preparación desigual, concentración tecnológica y autonomía de decisión.' },
+      { id: '17', part: 'PARTE VII / CIERRE', title: 'Las fuentes esenciales y la carrera de velocidades', sub: 'Archivo documental clave para seguir la pista sin ruido.' },
+      { id: '18', part: 'PARTE VII / CIERRE', title: 'La carrera entre el escudo y la brecha', sub: 'Conclusión del Bloque 6 y pregunta quirúrgica final.' }
+    ];
+
+    const resolvedSrc = {};
+    const PARTS = ['TODAS', 'PARTE I', 'PARTE II', 'PARTE III', 'PARTE IV', 'PARTE V', 'PARTE VI', 'PARTE VII / CIERRE'];
+    let activePart = 'TODAS';
+    let filteredSlides = SLIDES.slice();
+    let currentIndex = 0;
+    let isZoomed = false;
+
+    function orderedExts() {
+      return [DEFAULT_EXT].concat(FALLBACK_EXTS.filter(e => e !== DEFAULT_EXT));
+    }
+
+    function attachFallback(imgEl, slideId, containerOnFail) {
+      const exts = orderedExts();
+      if (resolvedSrc[slideId]) {
+        imgEl.src = resolvedSrc[slideId];
+        return;
+      }
+      let attempt = 0;
+      imgEl.onload = function () {
+        resolvedSrc[slideId] = imgEl.getAttribute('src');
+      };
+      imgEl.onerror = function () {
+        attempt++;
+        if (attempt < exts.length) {
+          imgEl.src = slideId + '.' + exts[attempt];
+        } else if (containerOnFail) {
+          containerOnFail(slideId);
+        }
+      };
+      imgEl.src = slideId + '.' + exts[0];
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById('filterBar');
+      bar.innerHTML = '';
+      PARTS.forEach(part => {
+        const count = part === 'TODAS' ? SLIDES.length : SLIDES.filter(s => s.part === part).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.setAttribute('aria-pressed', part === activePart ? 'true' : 'false');
+        const label = part === 'PARTE VII / CIERRE' ? 'CIERRE' : part;
+        btn.textContent = label + ' (' + count + ')';
+        btn.onclick = () => {
+          activePart = part;
+          filteredSlides = part === 'TODAS' ? SLIDES.slice() : SLIDES.filter(s => s.part === part);
+          renderFilters();
+          renderGallery();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = '';
+      filteredSlides.forEach((s, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'slide-card';
+        card.onclick = () => openLightbox(idx);
+
+        const media = document.createElement('div');
+        media.className = 'slide-media';
+
+        const img = document.createElement('img');
+        img.alt = 'Lámina ' + s.id + ' — ' + s.title;
+        img.loading = idx < 6 ? 'eager' : 'lazy';
+        attachFallback(img, s.id, (missingId) => {
+          media.innerHTML = '<div class="missing-box"><strong>Archivo pendiente: ' + missingId + '.jpg</strong>Sube ' + missingId + '.jpg (o .png / .webp) en la misma carpeta que este index.html</div>';
+        });
+
+        const hint = document.createElement('span');
+        hint.className = 'slide-zoom-hint';
+        hint.textContent = 'Ampliar ⤢';
+
+        media.appendChild(img);
+        media.appendChild(hint);
+
+        const body = document.createElement('div');
+        body.className = 'slide-body';
+        body.innerHTML =
+          '<div class="slide-head">' +
+            '<span class="slide-part">' + s.part + '</span>' +
+            '<span class="slide-num">' + s.id + ' / 18</span>' +
+          '</div>' +
+          '<h2 class="slide-title">' + s.title + '</h2>' +
+          '<p class="slide-sub">' + s.sub + '</p>';
+
+        card.appendChild(media);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    function setViewMode(mode) {
+      const grid = document.getElementById('galleryGrid');
+      const isVert = mode === 'vertical';
+      grid.classList.toggle('is-vertical', isVert);
+      document.getElementById('btnGrid').setAttribute('aria-pressed', isVert ? 'false' : 'true');
+      document.getElementById('btnVertical').setAttribute('aria-pressed', isVert ? 'true' : 'false');
+    }
+
+    function renderThumbs() {
+      const wrap = document.getElementById('lbThumbs');
+      wrap.innerHTML = '';
+      filteredSlides.forEach((s, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lb-thumb' + (idx === currentIndex ? ' is-active' : '');
+        b.textContent = s.id;
+        b.title = s.title;
+        b.onclick = () => showSlide(idx);
+        wrap.appendChild(b);
+      });
+      const activeEl = wrap.querySelector('.is-active');
+      if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function showSlide(idx) {
+      if (!filteredSlides.length) return;
+      currentIndex = (idx + filteredSlides.length) % filteredSlides.length;
+      const s = filteredSlides[currentIndex];
+      isZoomed = false;
+      const stage = document.getElementById('lbStage');
+      stage.classList.remove('is-zoomed');
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+      document.getElementById('lbZoomBtn').textContent = '+ Zoom';
+
+      const img = document.getElementById('lbImg');
+      const dl = document.getElementById('lbDownload');
+      img.alt = 'Lámina ' + s.id + ' — ' + s.title;
+      const syncDl = (path) => {
+        const ext = (path.split('.').pop() || DEFAULT_EXT).toLowerCase();
+        dl.href = path;
+        dl.setAttribute('download', 'codice-fortress-b6-' + s.id + '.' + ext);
+      };
+      syncDl(resolvedSrc[s.id] || (s.id + '.' + DEFAULT_EXT));
+      attachFallback(img, s.id, null);
+      const prevOnLoad = img.onload;
+      img.onload = function () {
+        if (prevOnLoad) prevOnLoad.call(img);
+        if (resolvedSrc[s.id]) syncDl(resolvedSrc[s.id]);
+      };
+
+      document.getElementById('lbMeta').textContent = s.id + ' / 18 · ' + s.part;
+      document.getElementById('lbTitle').textContent = s.title;
+      const pct = ((currentIndex + 1) / filteredSlides.length) * 100;
+      document.getElementById('lbProgressFill').style.width = pct + '%';
+
+      renderThumbs();
+    }
+
+    function openLightbox(idx) {
+      document.getElementById('lightbox').classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      showSlide(idx);
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    function stepSlide(delta) {
+      showSlide(currentIndex + delta);
+    }
+
+    function toggleZoom() {
+      isZoomed = !isZoomed;
+      const stage = document.getElementById('lbStage');
+      stage.classList.toggle('is-zoomed', isZoomed);
+      document.getElementById('lbZoomBtn').textContent = isZoomed ? '− Ajustar' : '+ Zoom';
+    }
+
+    function copyShareLink() {
+      const url = window.location.href;
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = '✓ Enlace copiado';
+        btn.classList.add('is-active');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('is-active'); }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {});
+      } else {
+        const inp = document.createElement('input');
+        inp.value = url;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand('copy');
+        document.body.removeChild(inp);
+        done();
+      }
+    }
+
+    // Teclado
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') stepSlide(1);
+      else if (e.key === 'ArrowLeft') stepSlide(-1);
+      else if (e.key === '+' || e.key === '=') { if (!isZoomed) toggleZoom(); }
+      else if (e.key === '-') { if (isZoomed) toggleZoom(); }
+    });
+
+    // Swipe en móvil
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stageEl = document.getElementById('lbStage');
+    stageEl.addEventListener('touchstart', (e) => {
+      if (isZoomed || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    stageEl.addEventListener('touchend', (e) => {
+      if (isZoomed || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        stepSlide(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    renderFilters();
+    renderGallery();
+  </script>
+</body>
+</html>
