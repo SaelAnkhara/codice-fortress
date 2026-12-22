@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Horizonte 2027–2028: La carrera entre el escudo y la brecha</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-subtle: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --error: #b42318;
+      --error-bg: #fbeae8;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+      --map-ocean: #eef2f3;
+      --map-land: #e9e5da;
+
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --button-border: 1px solid var(--outline-subtle);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* 2. Shared foundation tokens */
+      --positive: #2b6e52;
+      --positive-bg: #e7f2ec;
+      --warning: #785008;
+      --focus: #1f4e5f;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.35rem, 1.45rem + 3.6vw, 4.15rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Layout sizing tokens */
+      --border-w: 1px;
+      --rule-w: 1.5px;
+      --accent-bar: 3px solid var(--primary-container);
+      --forensic-bar: 3px solid var(--data-4);
+      --focus-w: 2.5px;
+      --focus-offset: 2px;
+      --container-max: 1180px;
+      --prose-max: 65ch;
+      --chart-min-h: 320px;
+      --map-min-h: 360px;
+    }
+
+    .is-accent-bar { border-left: var(--accent-bar); }
+    .is-forensic-bar { border-left: var(--forensic-bar); }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      overflow-x: clip;
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: var(--focus-w) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: var(--prose-max);
+    }
+    p:last-child { margin-bottom: 0; }
+
+    /* Dossier bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .dossier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      line-height: 1.2;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Hero section */
+    .hero {
+      padding: var(--space-md) 0 var(--space-2xl);
+      border-bottom: var(--card-border);
+      margin-bottom: var(--space-2xl);
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      line-height: 1.07;
+      max-width: 19ch;
+      margin-bottom: var(--space-md);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--secondary);
+      max-width: 60ch;
+      margin-bottom: var(--space-lg);
+    }
+    .hero-lead-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-bottom: var(--space-xl);
+    }
+    .hero-quote {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .hero-quote blockquote {
+      margin: 0 0 var(--space-sm);
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: var(--subhead-size);
+      line-height: 1.42;
+      color: var(--on-surface);
+    }
+    .hero-quote cite {
+      display: block;
+      font-style: normal;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Quick Jump Navigation strip inside hero (anchor links, non-sticky) */
+    .index-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .index-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--button-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .index-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Metric cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      line-height: 1.05;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-card .kpi-note {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Sections */
+    .dossier-section {
+      padding: var(--space-2xl) 0;
+      border-bottom: var(--card-border);
+    }
+    .dossier-section:last-of-type {
+      border-bottom: none;
+    }
+    .section-header {
+      margin-bottom: var(--space-xl);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-sm);
+      max-width: 28ch;
+    }
+    .section-deck {
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    /* Scrollytelling PIN CORE */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: var(--space-lg);
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 0;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .steps {
+      padding: 8vh 0 18vh;
+    }
+    .step {
+      min-height: 62vh;
+      display: grid;
+      align-content: center;
+      padding: var(--space-sm) 0;
+    }
+    .step-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      opacity: 0.48;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: translateY(0);
+      box-shadow: 0 0 0 1.5px var(--secondary);
+    }
+    .step-date {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      background: var(--tag-bg);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-sm);
+    }
+    .step-card h3 {
+      font-size: var(--subhead-size);
+      margin-bottom: var(--space-sm);
+    }
+    .step-card p {
+      font-size: 0.98rem;
+      line-height: 1.58;
+    }
+    .step-rigor {
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Graphic frame inside sticky figure */
+    .graphic-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs) var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+      margin-bottom: var(--space-md);
+    }
+    .graphic-title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .graphic-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .map-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: var(--map-min-h);
+      background: var(--map-ocean);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-svg {
+      width: 100%;
+      height: var(--map-min-h);
+      display: block;
+    }
+    .map-country {
+      fill: var(--map-land);
+      stroke: var(--outline-subtle);
+      stroke-width: 0.65;
+      transition: fill var(--dur-short) var(--ease-out), stroke var(--dur-short) var(--ease-out);
+    }
+    .map-country.is-focus {
+      fill: var(--data-1);
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .map-country.is-alert {
+      fill: var(--data-4);
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .map-country.is-eu {
+      fill: var(--data-2);
+      stroke: var(--on-surface);
+      stroke-width: 0.8;
+    }
+    .map-caption-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .timeline-rail {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .rail-btn {
+      min-height: 44px;
+      padding: var(--space-xs);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .rail-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .rail-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Split 2-col grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: var(--chart-min-h);
+      margin-top: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+    .chart-source {
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Controls & Form Inputs */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .control-select {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--button-border);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--button-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container);
+    }
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Simulator readout */
+    .sim-output {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      margin-top: var(--space-md);
+    }
+    .gap-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .gap-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .gap-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .gap-track {
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .gap-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .gap-fill.is-attack { background: var(--data-4); }
+    .gap-fill.is-defense { background: var(--data-1); }
+
+    /* Callouts & Aside boxes */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-box h3, .aside-box h4 {
+      font-size: 1.15rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Badges & Status pills */
+    .tag-chip {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .tag-chip.is-alert {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .tag-chip.is-positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      margin-top: var(--space-lg);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+    table.dossier-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-md);
+    }
+    table.dossier-table tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    table.dossier-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.dossier-table tbody tr.is-highlighted {
+      background: var(--surface-container);
+    }
+
+    /* Scenario inspector */
+    .scenario-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .scenario-tab {
+      min-height: 56px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .scenario-tab:hover {
+      background: var(--surface-container);
+    }
+    .scenario-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .scenario-tab .tab-idx {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      opacity: 0.8;
+    }
+    .scenario-tab .tab-name {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    /* Collapsible details for secondary methodological depth */
+    details.methodology-drawer {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    details.methodology-drawer summary {
+      font-family: var(--font-body);
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details.methodology-drawer summary::-webkit-details-marker { display: none; }
+    details.methodology-drawer[open] summary {
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+
+    /* Closing dilemma banner */
+    .closing-banner {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      margin-top: var(--space-2xl);
+    }
+    .closing-banner .dossier-pill {
+      margin-bottom: var(--space-md);
+    }
+    .closing-questions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .closing-q {
+      border-top: var(--rule-w) solid var(--primary-container);
+      padding-top: var(--space-md);
+    }
+    .closing-q p {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+      line-height: 1.3;
+      color: var(--on-primary);
+      margin: 0;
+    }
+
+    /* Sources list */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .source-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.9rem;
+    }
+    .source-item strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* In-flow fade helper (fires once) */
+    .reveal-once {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-once.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 900px) {
+      .hero-lead-grid,
+      .scrolly,
+      .split-grid,
+      .equal-grid {
+        grid-template-columns: 1fr;
+      }
+      .scrolly-graphic {
+        position: sticky;
+        top: var(--space-sm);
+        min-height: 52vh;
+      }
+      .map-canvas-wrap, .map-svg {
+        min-height: 250px;
+        height: 250px;
+      }
+      .steps {
+        padding: var(--space-lg) 0;
+      }
+      .step {
+        min-height: 46vh;
+      }
+      .timeline-rail {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+      .closing-banner {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-once {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Códice Fortress · Bloque 6</span>
+          <span class="dossier-meta">Corte de investigación: 3 de noviembre de 2026</span>
+        </div>
+        <span class="dossier-meta">Lectura analítica · Cara A y Cara B</span>
+      </div>
+
+      <h1 class="hero-title">Horizonte 2027–2028: la carrera entre el escudo y la brecha</h1>
+      <p class="standfirst">
+        Por qué la aceleración de la IA ofensiva, los sabotajes físico-digitales y la concentración tecnológica obligan a blindar redes críticas — y los huecos que dejan expuestos a ciudadanos y pymes.
+      </p>
+
+      <div class="hero-lead-grid">
+        <div>
+          <p>
+            El <strong>3 de noviembre de 2026</strong>, el director del Centro Nacional de Ciberseguridad británico (NCSC, integrado en GCHQ), el Dr. Richard Horne, lanzó una advertencia directa: la era de la «tecnología barata» a costa de la seguridad ha terminado, y es altamente probable que antes de concluir <strong>2028</strong> se produzca un ataque con malware impulsado por inteligencia artificial contra la infraestructura crítica británica.
+          </p>
+          <p>
+            Ese aviso no surgió en el vacío. Una semana antes había trascendido el objetivo <strong>FORTRESS</strong> del Pentágono: blindar grandes bases militares para que operen <strong>90 días sin suministros civiles</strong>. Un día antes, incidentes simultáneos alteraban sistemas de refrigeración en supermercados de al menos siete países europeos.
+          </p>
+          <p>
+            La convergencia de fechas entre 2027 y 2028 no demuestra una conspiración ni una fecha secreta de colapso mundial. Demuestra algo más incómodo y verificable: <strong>una fractura de velocidades</strong> entre capacidades de ataque que se duplican en meses y redes físicas o administrativas que tardan años en renovarse.
+          </p>
+        </div>
+
+        <aside class="hero-quote" aria-label="Cita principal del director del NCSC">
+          <blockquote>
+            «En los próximos meses afrontamos la perspectiva real de un aumento sin precedentes de incidentes cibernéticos. No porque la IA haya inventado nuevas formas de atacarnos, sino porque vulnerabilidades toleradas durante demasiado tiempo pueden ahora descubrirse y explotarse a una escala antes inimaginable.»
+          </blockquote>
+          <cite>Dr. Richard Horne, CEO del NCSC · 3 de noviembre de 2026</cite>
+        </aside>
+      </div>
+
+      <nav class="index-strip" aria-label="Navegación rápida del dossier">
+        <a class="index-link" href="#sec-cronologia"><span class="index-num">01</span> Cronología y sabotaje</a>
+        <a class="index-link" href="#sec-velocidades"><span class="index-num">02</span> Brecha de velocidades</a>
+        <a class="index-link" href="#sec-geopolitica"><span class="index-num">03</span> Tablero y presupuesto</a>
+        <a class="index-link" href="#sec-espana"><span class="index-num">04</span> España: curvas opuestas</a>
+        <a class="index-link" href="#sec-escenarios"><span class="index-num">05</span> Escenarios 2027 en la calle</a>
+        <a class="index-link" href="#sec-carab"><span class="index-num">06</span> Cara B: preguntas incómodas</a>
+      </nav>
+
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <span class="kpi-label">Aceleración IA ofensiva</span>
+          <div class="value">4,7 meses</div>
+          <p class="kpi-note">Tiempo de duplicación de tareas cibernéticas autónomas en pruebas del UK AI Security Institute (feb. 2026; frente a 8 meses en 2023–oct. 2025).</p>
+        </article>
+        <article class="figure-card">
+          <span class="kpi-label">Autonomía militar FORTRESS</span>
+          <div class="value">90 días</div>
+          <p class="kpi-note">Objetivo del Pentágono para aislar grandes bases militares estadounidenses sin depender de suministros civiles externos (oct. 2026).</p>
+        </article>
+        <article class="figure-card">
+          <span class="kpi-label">Ceguera estadística (España 2025)</span>
+          <div class="value">+26 % / -43,8 %</div>
+          <p class="kpi-note">INCIBE atendió 122.223 incidentes (+26 %), mientras Interior notificó 90 en operadores críticos (-43,8 %). Curvas no sumables.</p>
+        </article>
+        <article class="figure-card">
+          <span class="kpi-label">Muro legal europeo</span>
+          <div class="value">11 dic. 2027</div>
+          <p class="kpi-note">Plena aplicación de la Cyber Resilience Act de la UE sobre hardware y software nuevo, frente a décadas de sistemas heredados.</p>
+        </article>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 01: SCROLLYTELLING CRONOLÓGICO Y MAPA VECTORIAL -->
+    <section id="sec-cronologia" class="dossier-section">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 01</span>
+            <span class="dossier-meta">Secuencia documental 2024–2028</span>
+          </div>
+          <span class="dossier-meta">Desplázate para avanzar el mapa</span>
+        </div>
+        <h2 class="section-title">De la infiltración latente al sabotaje físico-digital sin disparar una bala</h2>
+        <p class="section-deck">
+          Cada hito documental entre 2024 y 2028 muestra dos movimientos simultáneos: las intrusiones avanzan hacia procesos físicos y los Estados refuerzan su continuidad de servicio.
+        </p>
+      </div>
+
+      <div class="scrolly">
+        <figure class="scrolly-graphic" aria-label="Mapa vectorial cronológico de incidentes y avisos estratégicos 2024–2028">
+          <div>
+            <div class="graphic-head">
+              <span class="graphic-title" id="mapGraphicTitle">2024 · Infiltración persistente (CISA)</span>
+              <span class="graphic-status" id="mapGraphicStatus">Hito 01 / 06</span>
+            </div>
+            <div class="map-canvas-wrap" id="mapWrap">
+              <svg class="map-svg" id="europeMapSvg" role="img" aria-label="Mapa estratégico de incidentes y alertas"></svg>
+            </div>
+            <div class="map-caption-bar">
+              <span id="mapCaptionText">Posiciones preparadas en redes de energía, agua, transporte y comunicaciones.</span>
+              <span>Fronteras: Natural Earth (dominio público)</span>
+            </div>
+          </div>
+
+          <div class="timeline-rail" role="tablist" aria-label="Selector rápido de hitos cronológicos">
+            <button type="button" class="rail-btn is-active" data-beat="0" onclick="jumpToBeat(0)">2024</button>
+            <button type="button" class="rail-btn" data-beat="1" onclick="jumpToBeat(1)">MAY 25</button>
+            <button type="button" class="rail-btn" data-beat="2" onclick="jumpToBeat(2)">DIC 25</button>
+            <button type="button" class="rail-btn" data-beat="3" onclick="jumpToBeat(3)">NOV 26</button>
+            <button type="button" class="rail-btn" data-beat="4" onclick="jumpToBeat(4)">NCSC 28</button>
+            <button type="button" class="rail-btn" data-beat="5" onclick="jumpToBeat(5)">DIC 27</button>
+          </div>
+        </figure>
+
+        <div class="steps" id="scrollySteps"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 02: ACELERACIÓN DE LA IA Y BRECHA DE VELOCIDADES -->
+    <section id="sec-velocidades" class="dossier-section reveal-once">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 02</span>
+            <span class="dossier-meta">UK AI Security Institute · Google · Microsoft · Anthropic</span>
+          </div>
+        </div>
+        <h2 class="section-title">La curva que se acelera en meses frente a infraestructuras que tardan años</h2>
+        <p class="section-deck">
+          El salto real no es una inteligencia artificial autónoma descontrolada por internet, sino actores humanos y flujos automatizados multiplicando velocidad y escala.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div class="figure-card">
+          <h3 class="chart-title">Compresión de tiempos en tareas cibernéticas con IA</h3>
+          <p class="chart-sub">Duplicación de duración de tareas resueltas sin intervención humana (meses)</p>
+          <div class="chart-box">
+            <canvas id="aiVelocityChart" aria-label="Gráfico de aceleración de IA ofensiva y tasa de autorreplicación controlada"></canvas>
+          </div>
+          <p class="chart-source">
+            Fuentes: UK AI Security Institute (Frontier AI Trends, 2023–oct. 2025 y actualización feb. 2026); Google Threat Intelligence (sep. 2026). Matiz obligatorio: las pruebas de autorreplicación (&gt;60 % frente a ~5 %) se realizan en entornos de laboratorio controlados, sin intentos espontáneos reales observados.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <span class="tag-chip">Simulador interactivo</span>
+          <h3 class="chart-title" style="margin-top: var(--space-sm);">Calculadora de brecha operativa</h3>
+          <p style="font-size: 0.94rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+            Compara la velocidad de descubrimiento y explotación con IA frente al tiempo real necesario para renovar un nodo o entorno físico.
+          </p>
+
+          <div class="control-group">
+            <label class="control-label" for="simRateSelect">Ritmo de duplicación ofensiva (UK AISI)</label>
+            <select class="control-select" id="simRateSelect" onchange="updateVelocitySimulator()">
+              <option value="8">Tendencia 2023–oct. 2025: duplicación cada 8 meses</option>
+              <option value="4.7" selected>Tendencia feb. 2026: duplicación cada 4,7 meses</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="simAssetSelect">Capa de infraestructura a proteger</label>
+            <select class="control-select" id="simAssetSelect" onchange="updateVelocitySimulator()">
+              <option value="cloud">Software corporativo o nube compartida (pymes y comercios)</option>
+              <option value="coldchain" selected>Gestión remota de cadena de frío / refrigeración comercial</option>
+              <option value="ot">Control industrial OT, subestaciones y cogeneración (ej. Polonia)</option>
+            </select>
+          </div>
+
+          <div class="sim-output" id="simOutput" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="tri-grid" style="margin-top: var(--space-xl);">
+        <article class="figure-card">
+          <span class="index-num">01 · MICROSOFT (29 OCT 2026)</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.15rem;">Potenciador humano en intrusión</h3>
+          <p style="font-size: 0.94rem;">Documenta grupos norcoreanos utilizando IA para fabricar identidades falsas, señuelos, desarrollo de herramientas e ingeniería social. No es autonomía total: es multiplicación de operadores.</p>
+        </article>
+        <article class="figure-card">
+          <span class="index-num">02 · GOOGLE THREAT INTELLIGENCE (SEP 2026)</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.15rem;">Campañas masivas en &lt; 6 horas</h3>
+          <p style="font-size: 0.94rem;">Flujos de agentes automatizados capaces de preparar y ejecutar una campaña masiva de robo de credenciales en menos de seis horas, superando los tiempos de revisión humana.</p>
+        </article>
+        <article class="figure-card">
+          <span class="index-num">03 · ANTHROPIC (SEP 2026)</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.15rem;">Uso indebido y herramientas</h3>
+          <p style="font-size: 0.94rem;">Reporta empleo indebido de modelos en intrusión, vigilancia e influencia, junto a fallos de seguridad detectados al dotar a los modelos de acceso directo a herramientas informáticas.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 03: TABLERO GEOPOLÍTICO Y RASTRO DEL DINERO -->
+    <section id="sec-geopolitica" class="dossier-section reveal-once">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 03</span>
+            <span class="dossier-meta">EUISS · Inteligencia Danesa · Reuters · SIPRI</span>
+          </div>
+        </div>
+        <h2 class="section-title">Dos frentes que coinciden en el calendario y 2,887 billones en rearme</h2>
+        <p class="section-deck">
+          El año 2027 aparece en análisis europeos y asiáticos por dinámicas distintas. El rigor documental obliga a separar evaluación de capacidades de decisión confirmada de ataque.
+        </p>
+      </div>
+
+      <div class="equal-grid">
+        <article class="figure-card">
+          <span class="tag-chip">Frente Europeo · Rusia / OTAN</span>
+          <h3 style="margin: var(--space-sm) 0; font-size: 1.3rem;">Zona gris y reconstrucción de capacidades</h3>
+          <p>
+            En <strong>junio de 2026</strong>, el Instituto de Estudios de Seguridad de la UE (EUISS, <em>Defending Europe, Deterring Russia</em>) recogió evaluaciones de inteligencia que sitúan en <strong>2027</strong> el momento en que Rusia podría plantear un desafío militar relevante a miembros de la OTAN — midiendo reconstrucción y capacidades, no una orden confirmada de ataque.
+          </p>
+          <p>
+            En <strong>septiembre de 2026</strong>, la inteligencia militar danesa advirtió de un riesgo bajo pero creciente de operación limitada contra países fronterizos de la Alianza, sin ver indicios de invasión general (Moscú rechaza estas acusaciones). El peligro cotidiano reside en la <strong>zona gris</strong>: sabotajes y ciberataques cuya autoría la IA vuelve más difusa.
+          </p>
+        </article>
+
+        <article class="figure-card">
+          <span class="tag-chip">Frente Asiático · Taiwán</span>
+          <h3 style="margin: var(--space-sm) 0; font-size: 1.3rem;">Hito de modernización sin decisión de invasión</h3>
+          <p>
+            El calendario de <strong>2027</strong> coincide también con el hito de modernización militar chino. Sin embargo, las evaluaciones estadounidenses de <strong>marzo de 2026</strong> no detectaban una decisión política de invadir en 2027.
+          </p>
+          <p>
+            El <strong>1 de octubre de 2026</strong>, Reuters informó de que funcionarios de Estados Unidos veían cada vez menos probable una invasión antes de <strong>2028</strong>. Dos teatros estratégicos distintos con dinámicas propias, sin ninguna prueba documental de fecha secreta sincronizada.
+          </p>
+        </article>
+      </div>
+
+      <div class="aside-box" style="margin-top: var(--space-lg);">
+        <div class="split-grid" style="align-items: center;">
+          <div>
+            <span class="dossier-meta">SIPRI · Abril de 2026</span>
+            <h3 style="margin-top: var(--space-xs); font-size: 1.35rem;">El rastro del dinero: 2,887 billones de dólares en gasto militar global (2025)</h3>
+            <p style="margin-top: var(--space-sm);">
+              Undécimo año consecutivo al alza. El reparto fue desigual: subidas pronunciadas en Europa y Asia/Oceanía, mientras Estados Unidos registró un descenso según la metodología de SIPRI. Aumentar presupuestos militares no prueba que vaya a estallar una guerra — también se gasta para disuadir —, pero confirma una transformación económica masiva.
+            </p>
+          </div>
+          <div class="figure-card is-accent-bar">
+            <span class="kpi-label">La pregunta ausente del presupuesto</span>
+            <p style="font-weight: 600; font-size: 1.05rem; margin-bottom: var(--space-xs);">
+              ¿Cuánta resistencia real se está financiando para blindar al Estado y al ejército, y cuánta para sostener a la población civil?
+            </p>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+              El contraste entre bases aisladas 90 días y redes civiles conectadas al 100 % marca la asimetría estructural de 2027.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 04: ESPAÑA BAJO PRESIÓN -->
+    <section id="sec-espana" class="dossier-section reveal-once">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 04</span>
+            <span class="dossier-meta">Ceguera estadística en España · Balance 2025</span>
+          </div>
+        </div>
+        <h2 class="section-title">España soporta presión récord, pero dos organismos estatales publican curvas opuestas</h2>
+        <p class="section-deck">
+          INCIBE crece un 26 % mientras el Ministerio del Interior cae un 43,8 %. No se pueden sumar por usar criterios distintos — y esa divergencia dificulta evaluar el riesgo real.
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md);">
+          <div>
+            <h3 class="chart-title">Comparador de perímetros: INCIBE frente a Ministerio del Interior (datos 2025)</h3>
+            <p class="chart-sub">Selecciona qué capa institucional examinar</p>
+          </div>
+          <div class="btn-row" role="group" aria-label="Selector de organismo en España">
+            <button type="button" class="seg-btn is-active" aria-pressed="true" id="btnSpainAll" onclick="setSpainView('all')">Comparativa completa</button>
+            <button type="button" class="seg-btn" aria-pressed="false" id="btnSpainIncibe" onclick="setSpainView('incibe')">Solo INCIBE (Tejido civil)</button>
+            <button type="button" class="seg-btn" aria-pressed="false" id="btnSpainInterior" onclick="setSpainView('interior')">Solo Interior (Críticos)</button>
+          </div>
+        </div>
+
+        <div class="split-grid" style="margin-top: var(--space-lg);">
+          <div>
+            <div class="chart-box" style="min-height: 290px;">
+              <canvas id="spainChart" aria-label="Gráfico comparativo de incidentes en España según INCIBE e Interior"></canvas>
+            </div>
+            <p class="chart-source">
+              Fuentes: Balance INCIBE 2025 (consolidado en febrero de 2026) y balance 2025 del Ministerio del Interior. No todos los 401 incidentes en operadores esenciales/importantes implican ataque exitoso o corte de servicio. Cifras no sumables.
+            </p>
+          </div>
+
+          <div id="spainDialectics" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 05: LOS 5 ESCENARIOS DE 2027 BAJADOS AL ASFALTO -->
+    <section id="sec-escenarios" class="dossier-section reveal-once">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 05</span>
+            <span class="dossier-meta">Mapa prospectivo 2027 · Señal real vs. impacto cotidiano</span>
+          </div>
+        </div>
+        <h2 class="section-title">Cinco escenarios para 2027 traducidos a un martes cualquiera</h2>
+        <p class="section-deck">
+          No es una profecía: son hipótesis medibles. Lo que decide el golpe sobre el ciudadano no es el vídeo viral de turno, sino el efecto en cascada sobre proveedores compartidos.
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div class="scenario-tabs" role="tablist" aria-label="Los cinco escenarios de 2027">
+          <button type="button" class="scenario-tab" role="tab" aria-selected="true" id="scTab0" onclick="selectScenario(0)">
+            <span class="tab-idx">ESCENARIO 01</span>
+            <span class="tab-name">Intensificación cibernética</span>
+          </button>
+          <button type="button" class="scenario-tab" role="tab" aria-selected="false" id="scTab1" onclick="selectScenario(1)">
+            <span class="tab-idx">ESCENARIO 02</span>
+            <span class="tab-name">Sabotaje físico-digital</span>
+          </button>
+          <button type="button" class="scenario-tab" role="tab" aria-selected="false" id="scTab2" onclick="selectScenario(2)">
+            <span class="tab-idx">ESCENARIO 03</span>
+            <span class="tab-name">Escalada geopolítica</span>
+          </button>
+          <button type="button" class="scenario-tab" role="tab" aria-selected="false" id="scTab3" onclick="selectScenario(3)">
+            <span class="tab-idx">ESCENARIO 04</span>
+            <span class="tab-name">Crisis de confianza</span>
+          </button>
+          <button type="button" class="scenario-tab" role="tab" aria-selected="false" id="scTab4" onclick="selectScenario(4)">
+            <span class="tab-idx">ESCENARIO 05</span>
+            <span class="tab-name">Mejora de la resiliencia</span>
+          </button>
+        </div>
+
+        <div id="scenarioInspector" aria-live="polite"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>Escenario 2027</th>
+              <th>Señal verificable clave</th>
+              <th>Impacto real en el asfalto</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 06: CARA B — PREGUNTAS INCÓMODAS Y HUECOS ESTRUCTURALES -->
+    <section id="sec-carab" class="dossier-section reveal-once">
+      <div class="section-header">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Sección 06 · Cara B</span>
+            <span class="dossier-meta">Debate crítico · Dilemas de poder y regulación</span>
+          </div>
+        </div>
+        <h2 class="section-title">Tres grietas del sistema y cuatro preguntas que el discurso oficial esquiva</h2>
+        <p class="section-deck">
+          Detrás de la respuesta estatal y corporativa emergen tensiones sobre vigilancia automatizada, dependencia tecnológica de Silicon Valley, pymes asfixiadas y asimetría de supervivencia.
+        </p>
+      </div>
+
+      <div class="tri-grid" style="margin-bottom: var(--space-xl);">
+        <article class="figure-card">
+          <span class="index-num">GRIETA 01</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.2rem;">Preparación desigual</h3>
+          <p style="font-size: 0.95rem;">
+            El Pentágono diseña FORTRESS para aislar bases 90 días sin suministros civiles y la OTAN revisa la continuidad del Estado, pero no existe un plan equivalente de autonomía básica para familias y pequeños comercios 100 % dependientes de red y supermercado externos.
+          </p>
+        </article>
+        <article class="figure-card">
+          <span class="index-num">GRIETA 02</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.2rem;">Concentración tecnológica</h3>
+          <p style="font-size: 0.95rem;">
+            Depender de los mismos tres o cuatro proveedores globales de nube y software provoca que un solo fallo compartido tumbe datáfonos, reparto y citas médicas en varios países simultáneamente.
+          </p>
+        </article>
+        <article class="figure-card">
+          <span class="index-num">GRIETA 03</span>
+          <h3 style="margin: var(--space-xs) 0 var(--space-sm); font-size: 1.2rem;">Autonomía de decisión</h3>
+          <p style="font-size: 0.95rem;">
+            Cuanto más se automatizan la defensa nacional y la infraestructura mediante agentes de IA, más urgente resulta definir quién fija las reglas de desconexión, quién supervisa los algoritmos y quién responde cuando fallan.
+          </p>
+        </article>
+      </div>
+
+      <div class="figure-card">
+        <span class="tag-chip">Panel "Abogado del Diablo"</span>
+        <h3 class="chart-title" style="margin-top: var(--space-sm); margin-bottom: var(--space-md);">Contraste entre la tesis pragmática oficial y la réplica crítica</h3>
+
+        <div class="btn-row" role="tablist" aria-label="Dilemas de debate crítico" style="margin-bottom: var(--space-lg);">
+          <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" id="dilBtn0" onclick="selectDilemma(0)">01 · Cyber Shield: ¿escudo o panóptico?</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" id="dilBtn1" onclick="selectDilemma(1)">02 · Paradoja DROMOS</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" id="dilBtn2" onclick="selectDilemma(2)">03 · Huecos de la CRA europea</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" id="dilBtn3" onclick="selectDilemma(3)">04 · Silicon Valley: juez y parte</button>
+        </div>
+
+        <div id="dilemmaPanel" class="equal-grid" aria-live="polite"></div>
+
+        <details class="methodology-drawer">
+          <summary>
+            <span>Ver resumen técnico de la respuesta británica anunciada en noviembre de 2026</span>
+            <span class="index-num">DESPLEGAR</span>
+          </summary>
+          <div class="tri-grid">
+            <div>
+              <strong style="display: block; margin-bottom: var(--space-xs);">Cyber Shield (60 M£ iniciales)</strong>
+              <p style="font-size: 0.92rem;">Red nacional a 5 años de agentes defensivos de IA desplegados en organizaciones participantes que intercambian señales de amenaza y respuestas en tiempo real.</p>
+            </div>
+            <div>
+              <strong style="display: block; margin-bottom: var(--space-xs);">Centro NERV (70 M£)</strong>
+              <p style="font-size: 0.92rem;">National Exposure and Real-Time Vulnerability Centre para identificar vulnerabilidades expuestas en infraestructuras críticas y la economía.</p>
+            </div>
+            <div>
+              <strong style="display: block; margin-bottom: var(--space-xs);">Centro de Excelencia IA en Mánchester y Ley</strong>
+              <p style="font-size: 0.92rem;">Impulsado por el NCSC junto al Cyber Security and Resilience Bill, el National Cyber Action Plan y Cyber Essentials como punto de partida mínimo.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="closing-banner">
+        <span class="dossier-pill">Cierre del Bloque 6 · Pregunta quirúrgica</span>
+        <p style="font-size: 1.05rem; max-width: 68ch; color: var(--surface-container-high);">
+          La hipótesis que sostienen los hechos verificados no es un apocalipsis guionizado, sino una confrontación tecnológica y geopolítica continua sobre los servicios esenciales. La calma aparente de las grandes corporaciones solo refleja quién tiene capital para blindarse y quién permanece expuesto.
+        </p>
+        <div class="closing-questions">
+          <div class="closing-q">
+            <p>¿Quién protege a la gente de a pie si el ataque llega antes que el escudo?</p>
+          </div>
+          <div class="closing-q">
+            <p>¿Y quién vigila al escudo si el escudo llega primero?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 07: ARCHIVO DOCUMENTAL -->
+    <section id="sec-fuentes" class="dossier-section">
+      <div class="section-header" style="margin-bottom: var(--space-md);">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Archivo documental</span>
+            <span class="dossier-meta">Fuentes primarias y balances verificados</span>
+          </div>
+        </div>
+        <h2 class="section-title" style="font-size: 1.55rem;">Base documental para seguir la pista sin ruido</h2>
+      </div>
+
+      <div class="sources-grid">
+        <div class="source-item">
+          <strong>NCSC (Reino Unido · 7 may. 2025 y 3 nov. 2026)</strong>
+          Evaluación de riesgo IA hacia 2027, informe State of the Cyber Nation 2026, discurso de Richard Horne, Cyber Shield, NERV y proyecto DROMOS.
+        </div>
+        <div class="source-item">
+          <strong>UK AI Security Institute (2025 – feb. 2026)</strong>
+          Frontier AI Trends: duplicación de tiempos de tareas cibernéticas autónomas (8 meses a 4,7 meses) y pruebas de autorreplicación en laboratorio.
+        </div>
+        <div class="source-item">
+          <strong>CERT Polska y Dragos (ene. – ago. 2026)</strong>
+          Investigación forense del ataque del 29 dic. 2025 contra renovables, industria y cogeneración en Polonia; salto de fase IT/OT.
+        </div>
+        <div class="source-item">
+          <strong>Reuters / AP / AFP / Axios (ago. – nov. 2026)</strong>
+          Ataques a refrigeración de supermercados en Francia (12 oct.) y siete países europeos (2 nov. 2026); seguimiento en economatos militares EE. UU.
+        </div>
+        <div class="source-item">
+          <strong>CISA · OTAN · Pentágono · UE (2024 – 2027)</strong>
+          Infiltración Volt Typhoon (2024), continuidad civil OTAN (15 sep. 2026), plan FORTRESS 90 días (25 oct. 2026) y Cyber Resilience Act (11 dic. 2027).
+        </div>
+        <div class="source-item">
+          <strong>EUISS · SIPRI · INCIBE · Interior · ENISA</strong>
+          Defending Europe (jun. 2026), inteligencia danesa (sep. 2026), SIPRI 2,887 billones $ (abr. 2026), balances España 2025 y Panorama ENISA 2026.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ─── DATA: SCROLLYTELLING BEATS (SECTION 01) ─── */
+      const BEATS = [
+        {
+          date: `2024 · EE. UU. (CISA)`,
+          title: `Posiciones latentes dentro de servicios esenciales`,
+          body: `Las agencias estadounidenses documentan accesos persistentes atribuibles a Volt Typhoon dentro de redes de energía, comunicaciones, transporte y agua. La evaluación oficial concluye que no buscaban solo robar datos, sino sostener posiciones preparadas para interrumpir servicios durante una crisis geopolítica.`,
+          rigor: `Alcance verificado: intrusión persistente documentada; no implica ataque simultáneo ejecutado.`,
+          graphicTitle: `2024 · Infiltración latente en redes críticas`,
+          graphicStatus: `Hito 01 / 06`,
+          caption: `Patrón CISA (2024): acceso silencioso en energía, agua, transporte y telecomunicaciones.`,
+          focusCountries: [`United Kingdom`, `France`, `Spain`, `Poland`],
+          alertCountries: [],
+          euCountries: [],
+          center: [8, 49],
+          scale: 430,
+          markers: [
+            { name: `Enlace transatlántico (CISA EE. UU.)`, coords: [-8.5, 51.5], kind: `focus` }
+          ]
+        },
+        {
+          date: `7 mayo 2025 – 15 sep. 2026 · Reino Unido y OTAN`,
+          title: `El primer horizonte 2027 y la supervivencia civil aliada`,
+          body: `El 7 de mayo de 2025, el NCSC británico sitúa por primera vez en 2027 el umbral en que los sistemas críticos podrían volverse más vulnerables si las defensas no siguen el ritmo de la IA. El 15 de septiembre de 2026, la OTAN revisa sus requisitos civiles de continuidad de Gobierno, transporte, comunicaciones, energía, alimentación y sanidad.`,
+          rigor: `Nota crítica: 2027 surge de evaluaciones oficiales de riesgo de capacidad, no de un calendario apocalíptico.`,
+          graphicTitle: `2025–2026 · Revisión británica y supervivencia OTAN`,
+          graphicStatus: `Hito 02 / 06`,
+          caption: `Reino Unido (NCSC) y sede aliada (Bruselas) actualizan umbrales ante fallos simultáneos.`,
+          focusCountries: [`United Kingdom`, `Belgium`],
+          alertCountries: [],
+          euCountries: [],
+          center: [2, 52.5],
+          scale: 680,
+          markers: [
+            { name: `NCSC · Reino Unido`, coords: [-1.8, 52.8], kind: `focus` },
+            { name: `OTAN · Bruselas`, coords: [4.35, 50.85], kind: `focus` }
+          ]
+        },
+        {
+          date: `29 dic. 2025 · Polonia (CERT Polska y Dragos)`,
+          title: `Al borde de congelar a casi medio millón de personas`,
+          body: `Un ataque coordinado golpea más de 30 instalaciones eólicas y solares, una empresa industrial y una central de cogeneración que daba calefacción a cerca de 500.000 usuarios. El informe técnico de CERT Polska (ene. y ago. 2026) destapa infiltración prolongada, intrusión vía red móvil privada e intento de destruir controladores. Solo una herramienta de seguridad evitó el corte masivo.`,
+          rigor: `Alarma de Dragos (feb. 2026): salto de fase hacia el estudio físico de estaciones de ingeniería y puentes IT/OT.`,
+          graphicTitle: `Dic. 2025 · Sabotaje energético e industrial en Polonia`,
+          graphicStatus: `Hito 03 / 06`,
+          caption: `30+ plantas renovables, industria y cogeneración (~500.000 usuarios) afectadas.`,
+          focusCountries: [],
+          alertCountries: [`Poland`],
+          euCountries: [],
+          center: [19, 52],
+          scale: 920,
+          markers: [
+            { name: `Polonia: >30 instalaciones + cogeneración`, coords: [19.4, 52.1], kind: `alert` }
+          ]
+        },
+        {
+          date: `12 oct. y 2 nov. 2026 · Europa alimentaria`,
+          title: `Manipulación remota de la cadena de frío en ocho países`,
+          body: `Tras un golpe en Francia el 12 de octubre, Reuters, AP y AFP documentaron el 2 de noviembre incidentes simultáneos en sistemas de refrigeración de supermercados en al menos siete países: Bélgica, Suecia, Irlanda, Estonia, Finlandia, Luxemburgo y Países Bajos. Alteraron temperaturas y ciclos de descongelación provocando pérdidas reales de comida.`,
+          rigor: `Rigor forense: sin autor identificado ni uso demostrado de IA; sí prueba que un ataque digital daña la alimentación sin tumbar la red eléctrica. Axios sigue averías en economatos militares de EE. UU. (ago. 2026).`,
+          graphicTitle: `Oct.–Nov. 2026 · Cadena de frío golpeada en 8 países`,
+          graphicStatus: `Hito 04 / 06`,
+          caption: `Francia (12 oct.) + Bélgica, Suecia, Irlanda, Estonia, Finlandia, Luxemburgo y Países Bajos (2 nov.).`,
+          focusCountries: [`France`],
+          alertCountries: [`Belgium`, `Sweden`, `Ireland`, `Estonia`, `Finland`, `Luxembourg`, `Netherlands`],
+          euCountries: [],
+          center: [10, 55],
+          scale: 520,
+          markers: [
+            { name: `Francia (12 oct.)`, coords: [2.3, 47.0], kind: `focus` },
+            { name: `Bélgica / Lux. / PB`, coords: [4.9, 51.0], kind: `alert` },
+            { name: `Irlanda`, coords: [-8.0, 53.3], kind: `alert` },
+            { name: `Suecia / Finlandia / Estonia`, coords: [21.0, 60.0], kind: `alert` }
+          ]
+        },
+        {
+          date: `25 oct. – 3 nov. 2026 · FORTRESS y aviso NCSC 2028`,
+          title: `Búnkeres de 90 días y escudo estatal automatizado`,
+          body: `El 25 de octubre trasciende el objetivo FORTRESS del Pentágono (bases militares autónomas 90 días sin suministros civiles). El 3 de noviembre, el NCSC amplía su advertencia hasta 2028 por malware impulsado por IA y el Gobierno británico compromete 60 M£ para Cyber Shield, 70 M£ para el Centro NERV y un nuevo centro de excelencia en IA en Mánchester.`,
+          rigor: `Pauta estratégica: se refuerzan a la vez el blindaje militar aislado y los sensores estatales en tiempo real.`,
+          graphicTitle: `Oct.–Nov. 2026 · FORTRESS y despliegue Cyber Shield`,
+          graphicStatus: `Hito 05 / 06`,
+          caption: `Reino Unido despliega red defensiva de agentes IA (Cyber Shield) y centro NERV.`,
+          focusCountries: [`United Kingdom`],
+          alertCountries: [],
+          euCountries: [],
+          center: [-2, 54],
+          scale: 820,
+          markers: [
+            { name: `Mánchester · Centro IA NCSC`, coords: [-2.24, 53.48], kind: `focus` },
+            { name: `Londres · NERV & Cyber Shield`, coords: [-0.12, 51.5], kind: `focus` }
+          ]
+        },
+        {
+          date: `11 dic. 2027 · Unión Europea`,
+          title: `El muro legal de la Cyber Resilience Act frente al legado`,
+          body: `La Cyber Resilience Act será plenamente aplicable el 11 de diciembre de 2027, imponiendo estándares obligatorios a hardware y software vendidos en la UE. Pero deja al descubierto dos grietas: el parque heredado instalado durante décadas no se sustituye por decreto, y los costes de auditoría pueden expulsar a pymes hacia los mismos gigantes globales.`,
+          rigor: `Reloj regulatorio vs. reloj ofensivo: el legislador legisla en años mientras la IA duplica capacidades en meses.`,
+          graphicTitle: `Dic. 2027 · Perímetro regulatorio europeo (CRA)`,
+          graphicStatus: `Hito 06 / 06`,
+          caption: `Plena aplicación de la Cyber Resilience Act en el mercado único europeo (11 dic. 2027).`,
+          focusCountries: [`Spain`],
+          alertCountries: [],
+          euCountries: [`France`, `Germany`, `Italy`, `Poland`, `Belgium`, `Netherlands`, `Luxembourg`, `Ireland`, `Sweden`, `Finland`, `Estonia`, `Portugal`, `Denmark`, `Austria`, `Czechia`, `Greece`],
+          center: [8, 50],
+          scale: 460,
+          markers: [
+            { name: `España · +26 % incidentes INCIBE`, coords: [-3.7, 40.4], kind: `focus` },
+            { name: `Bruselas · CRA UE 11 dic. 2027`, coords: [4.35, 50.85], kind: `eu` }
+          ]
+        }
+      ];
+
+      /* ─── DATA: SPAIN PERIMETERS (SECTION 04) ─── */
+      const SPAIN_DATA = {
+        all: {
+          labels: [`Incidentes INCIBE`, `Sistemas vulnerables (INCIBE)`, `Esenciales/Importantes (INCIBE)`, `Operadores críticos (Interior)`],
+          values: [122223, 237028, 401, 90],
+          colors: [`--data-1`, `--data-2`, `--data-3`, `--data-4`]
+        },
+        incibe: {
+          labels: [`Incidentes atendidos (+26 %)`, `Sistemas vulnerables notificados`, `Operadores esenciales e importantes`],
+          values: [122223, 237028, 401],
+          colors: [`--data-1`, `--data-2`, `--data-3`]
+        },
+        interior: {
+          labels: [`Operadores críticos 2025 (-43,8 %)`],
+          values: [90],
+          colors: [`--data-4`]
+        }
+      };
+
+      /* ─── DATA: 5 SCENARIOS FOR 2027 (SECTION 05) ─── */
+      const SCENARIOS = [
+        {
+          name: `Intensificación cibernética`,
+          tag: `Escenario 01`,
+          tagClass: ``,
+          tech: `Más intrusiones asistidas por IA y golpes dirigidos a proveedores compartidos de software o nube.`,
+          signal: `Fallos simultáneos en múltiples organizaciones que comparten proveedor o infraestructura.`,
+          street: `En un mismo martes fallan los pagos con tarjeta en comercios de barrio, la logística de reparto y el sistema de citas de centros de salud porque cuelgan del mismo software o nube.`,
+          noise: `Descartar atribución precipitada sin análisis forense; vigilar qué proveedores comunes caen a la vez.`
+        },
+        {
+          name: `Sabotaje físico-digital`,
+          tag: `Escenario 02`,
+          tagClass: `is-alert`,
+          tech: `Operaciones contra sistemas de control industrial (OT) o cadenas de suministro sin necesidad de tumbar la red eléctrica general.`,
+          signal: `Alteración material confirmada en procesos físicos (manipulación remota de refrigeración, agua o calefacción), no solo robo de datos.`,
+          street: `Estanterías vacías de productos frescos, pérdidas económicas en pequeños comercios o cortes térmicos en invierno sin una sola bala disparada.`,
+          noise: `No confundir averías aisladas con campañas coordinadas sin verificación técnica (como hizo CERT Polska o Reuters).`
+        },
+        {
+          name: `Escalada geopolítica limitada`,
+          tag: `Escenario 03`,
+          tagClass: `is-alert`,
+          tech: `Sabotajes en zona gris, guerra híbrida y represalias entre Estados con autoría deliberadamente difusa por el uso de IA.`,
+          signal: `Incidentes con atribuciones contrastadas, movimientos militares extraordinarios y alertas oficiales verificadas.`,
+          street: `Incertidumbre sostenida, volatilidad en ciertos suministros y medidas administrativas de excepción sin declaración formal de guerra.`,
+          noise: `Vídeos virales descontextualizados de convoyes o calendarios apocalípticos en redes.`
+        },
+        {
+          name: `Crisis de confianza`,
+          tag: `Escenario 04`,
+          tagClass: ``,
+          tech: `Campañas de influencia, suplantación coordinada de canales oficiales y generación sintética de avisos falsos.`,
+          signal: `Suplantaciones coordinadas de autoridades, rumores amplificados y avisos fraudulentos replicados.`,
+          street: `La red eléctrica o bancaria ni siquiera llega a caer, pero una alerta falsa o un deepfake creíble empuja a miles de personas a vaciar cajeros, colapsar gasolineras y desabastecer supermercados por pánico inducido.`,
+          noise: `Reenvíos sin fuente institucional primaria verificable.`
+        },
+        {
+          name: `Mejora de la resiliencia`,
+          tag: `Escenario 05`,
+          tagClass: `is-positive`,
+          tech: `Despliegue efectivo de defensas automatizadas, segmentación IT/OT, renovación de equipos y coordinación sectorial.`,
+          signal: `No comunicados triunfalistas, sino pruebas verificables de detección temprana, aislamiento rápido del nodo afectado y recuperación limpia del servicio en horas sin efecto dominó.`,
+          street: `Un incidente grave ocurre, pero queda contenido en la trastienda técnica (como parte de las defensas que evitaron el apagón térmico masivo en Polonia).`,
+          noise: `Falsa sensación de inmunidad absoluta: la resiliencia contiene el daño, no elimina los intentos.`
+        }
+      ];
+
+      /* ─── DATA: CARA B DILEMMAS (SECTION 06) ─── */
+      const DILEMMAS = [
+        {
+          title: `Cyber Shield: ¿defensa imprescindible o panóptico centralizado?`,
+          officialLabel: `Tesis pragmática oficial`,
+          official: `Si flujos de agentes ofensivos ejecutan campañas masivas de robo de credenciales en menos de 6 horas, la revisión humana llega tarde. Conectar agentes estatales (Cyber Shield) a bancos, hospitales y empresas con intercambio y corte automático en tiempo real es la única defensa viable.`,
+          criticLabel: `Tres choques críticos (Cara B)`,
+          critics: [
+            `Concentración de telemetría: instalar sondas estatales en tiempo real en cientos de entidades públicas y privadas crea el mayor punto único de vigilancia y control operativo moderno.`,
+            `Falsos positivos y cortes propios: el propio NCSC admite el riesgo de interrupciones no deseadas por respuestas automáticas; un error del escudo puede tumbar lo que pretendía proteger.`,
+            `Opacidad asimétrica: se exige visibilidad total sobre la infraestructura civil hacia arriba, mientras autorías, accesos latentes y planes militares siguen clasificados hacia abajo.`
+          ]
+        },
+        {
+          title: `La paradoja DROMOS: inteligencia artificial auditando al propio Estado`,
+          officialLabel: `Argumento operativo (Proyecto DROMOS 2026)`,
+          official: `Los equipos humanos del sector público ya no alcanzan a revisar millones de líneas de código gubernamental legado. Modelos avanzados de IA auditan código estatal de forma continua y ya han detectado cientos de posibles vulnerabilidades antes de que sean explotadas.`,
+          criticLabel: `Preguntas incómodas sin responder`,
+          critics: [
+            `¿Quién audita al auditor algorítmico? Si el Estado delega la inspección de sus entrañas digitales en modelos opacos, pierde trazabilidad directa sobre sus propios fallos.`,
+            `¿Qué garantías hay de que modelos entrenados o suministrados por corporaciones privadas no compartan puntos ciegos o generen dependencia irreversible en el núcleo del Estado?`
+          ]
+        },
+        {
+          title: `Los huecos reales de la Cyber Resilience Act europea (dic. 2027)`,
+          officialLabel: `Objetivo regulatorio de la UE`,
+          official: `Imponer requisitos obligatorios de ciberseguridad desde el diseño a todo hardware y software comercializado en el mercado único europeo a partir del 11 de diciembre de 2027, cerrando décadas de productos inseguros por defecto.`,
+          criticLabel: `Dos fracturas de implementación`,
+          critics: [
+            `El peso del pasado (Legacy): la norma obliga a fabricar seguro lo nuevo, pero Europa sigue operando sobre millones de máquinas, válvulas, sensores y servidores instalados durante décadas que no se sustituyen por decreto.`,
+            `Asfixia a pequeños actores: cumplir auditorías y estándares cuesta dinero y personal técnico que las pymes no tienen, empujando aún más mercado hacia los mismos tres o cuatro gigantes globales y agravando el efecto cascada.`
+          ]
+        },
+        {
+          title: `Silicon Valley como juez y parte de la amenaza`,
+          officialLabel: `Contribución técnica documentada`,
+          official: `Microsoft, Google Threat Intelligence y Anthropic aportan telemetría de campo indispensable: detectan uso indebido de modelos por grupos estatales, miden campañas automatizadas en menos de 6 horas y exponen vulnerabilidades emergentes.`,
+          criticLabel: `Conflicto estructural de incentivos`,
+          critics: [
+            `Publican alertas clave sobre amenazas con IA mientras venden simultáneamente la infraestructura en la nube, los modelos y los escudos defensivos para mitigarlas.`,
+            `¿Hasta dónde llega la alerta técnica honesta y dónde empieza el negocio de vender miedo y fidelizar clientes cautivos en un mercado altamente concentrado?`
+          ]
+        }
+      ];
+
+      /* ─── SECTION 01: BUILD STEPS & EVOLVING MAP ─── */
+      const stepsContainer = document.getElementById(`scrollySteps`);
+      if (stepsContainer) {
+        BEATS.forEach(function (b, idx) {
+          const html = `
+            <div class="step" data-step="${idx}">
+              <article class="step-card">
+                <span class="step-date">${b.date}</span>
+                <h3>${b.title}</h3>
+                <p>${b.body}</p>
+                <div class="step-rigor">${b.rigor}</div>
+              </article>
+            </div>
+          `;
+          stepsContainer.insertAdjacentHTML(`beforeend`, html);
+        });
+      }
+
+      let mapProjection = null;
+      let mapPath = null;
+      let mapSvgSelection = null;
+      let mapCountriesGroup = null;
+      let mapMarkersGroup = null;
+      let mapLoaded = false;
+
+      function buildSchematicFallback() {
+        const svgEl = document.getElementById(`europeMapSvg`);
+        if (!svgEl || mapLoaded) return;
+        const d3Lib = window.d3;
+        if (!d3Lib) return;
+
+        const svg = d3Lib.select(svgEl);
+        svg.selectAll(`*`).remove();
+        svg.attr(`viewBox`, `0 0 640 380`);
+
+        const gridGroup = svg.append(`g`).attr(`class`, `schematic-grid`);
+        for (let x = 40; x < 640; x += 60) {
+          gridGroup.append(`line`)
+            .attr(`x1`, x).attr(`y1`, 0).attr(`x2`, x).attr(`y2`, 380)
+            .attr(`stroke`, getToken(`--outline-variant`)).attr(`stroke-width`, 0.7);
+        }
+        for (let y = 40; y < 380; y += 60) {
+          gridGroup.append(`line`)
+            .attr(`x1`, 0).attr(`y1`, y).attr(`x2`, 640).attr(`y2`, y)
+            .attr(`stroke`, getToken(`--outline-variant`)).attr(`stroke-width`, 0.7);
+        }
+        mapMarkersGroup = svg.append(`g`).attr(`class`, `schematic-markers`);
+      }
+
+      function initEuropeMap() {
+        const svgEl = document.getElementById(`europeMapSvg`);
+        if (!svgEl || !window.d3 || !window.topojson) {
+          buildSchematicFallback();
+          return;
+        }
+        const d3Lib = window.d3;
+        mapSvgSelection = d3Lib.select(svgEl).attr(`viewBox`, `0 0 640 380`);
+        mapProjection = d3Lib.geoMercator().center([10, 52]).scale(480).translate([320, 195]);
+        mapPath = d3Lib.geoPath().projection(mapProjection);
+
+        mapCountriesGroup = mapSvgSelection.append(`g`);
+        mapMarkersGroup = mapSvgSelection.append(`g`);
+
+        fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+          .then(function (res) {
+            if (!res.ok) throw new Error(`TopoJSON fetch failed`);
+            return res.json();
+          })
+          .then(function (topo) {
+            const geo = window.topojson.feature(topo, topo.objects.countries);
+            mapCountriesGroup.selectAll(`path`)
+              .data(geo.features)
+              .join(`path`)
+              .attr(`class`, `map-country`)
+              .attr(`d`, mapPath)
+              .attr(`data-name`, function (d) { return d.properties && d.properties.name ? d.properties.name : ``; });
+            mapLoaded = true;
+            renderGraphic(currentBeat);
+          })
+          .catch(function () {
+            buildSchematicFallback();
+            renderGraphic(currentBeat);
+          });
+      }
+
+      let currentBeat = 0;
+
+      function renderGraphic(idx) {
+        currentBeat = idx;
+        const b = BEATS[idx];
+        if (!b) return;
+
+        const titleEl = document.getElementById(`mapGraphicTitle`);
+        const statusEl = document.getElementById(`mapGraphicStatus`);
+        const capEl = document.getElementById(`mapCaptionText`);
+        if (titleEl) titleEl.textContent = b.graphicTitle;
+        if (statusEl) statusEl.textContent = b.graphicStatus;
+        if (capEl) capEl.textContent = b.caption;
+
+        const railBtns = document.querySelectorAll(`.rail-btn`);
+        railBtns.forEach(function (btn, i) {
+          btn.classList.toggle(`is-active`, i === idx);
+        });
+
+        if (mapLoaded && mapCountriesGroup && mapProjection && mapPath) {
+          mapProjection.center(b.center).scale(b.scale).translate([320, 195]);
+          mapCountriesGroup.selectAll(`path`)
+            .attr(`d`, mapPath)
+            .attr(`class`, function (d) {
+              const name = d.properties && d.properties.name ? d.properties.name : ``;
+              if (b.alertCountries.indexOf(name) !== -1) return `map-country is-alert`;
+              if (b.focusCountries.indexOf(name) !== -1) return `map-country is-focus`;
+              if (b.euCountries.indexOf(name) !== -1) return `map-country is-eu`;
+              return `map-country`;
+            });
+        }
+
+        if (mapMarkersGroup && window.d3) {
+          mapMarkersGroup.selectAll(`*`).remove();
+          b.markers.forEach(function (m, mIdx) {
+            let x = 140 + mIdx * 150;
+            let y = 180;
+            if (mapProjection) {
+              const pt = mapProjection(m.coords);
+              if (pt && !isNaN(pt[0]) && !isNaN(pt[1])) {
+                x = Math.max(48, Math.min(592, pt[0]));
+                y = Math.max(36, Math.min(344, pt[1]));
+              }
+            }
+            const g = mapMarkersGroup.append(`g`);
+            const fillTok = m.kind === `alert` ? getToken(`--data-4`) : m.kind === `eu` ? getToken(`--data-2`) : getToken(`--data-1`);
+            g.append(`circle`)
+              .attr(`cx`, x).attr(`cy`, y).attr(`r`, 14)
+              .attr(`fill`, fillTok).attr(`fill-opacity`, 0.22);
+            g.append(`circle`)
+              .attr(`cx`, x).attr(`cy`, y).attr(`r`, 6)
+              .attr(`fill`, fillTok)
+              .attr(`stroke`, getToken(`--surface-container-low`))
+              .attr(`stroke-width`, 2);
+            const labelX = x > 430 ? x - 12 : x + 12;
+            const anchor = x > 430 ? `end` : `start`;
+            g.append(`text`)
+              .attr(`x`, labelX).attr(`y`, y + 4)
+              .attr(`text-anchor`, anchor)
+              .attr(`font-family`, getToken(`--font-label`))
+              .attr(`font-size`, `11.5px`)
+              .attr(`font-weight`, `600`)
+              .attr(`fill`, getToken(`--on-surface`))
+              .text(m.name);
+          });
+        }
+      }
+
+      function activateBeat(idx) {
+        const nodes = document.querySelectorAll(`.scrolly .step`);
+        nodes.forEach(function (n, i) {
+          n.classList.toggle(`is-active`, i === idx);
+        });
+        renderGraphic(idx);
+      }
+
+      function jumpToBeat(idx) {
+        const target = document.querySelector(`.scrolly .step[data-step="${idx}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: `smooth`, block: `center` });
+        }
+        activateBeat(idx);
+      }
+
+      function setupScrolly() {
+        activateBeat(0);
+        const nodes = document.querySelectorAll(`.scrolly .step`);
+        if (window.scrollama && nodes.length > 0) {
+          const scroller = window.scrollama();
+          scroller
+            .setup({ step: `.scrolly .step`, offset: 0.55 })
+            .onStepEnter(function (resp) {
+              activateBeat(resp.index);
+            });
+          window.addEventListener(`resize`, scroller.resize);
+        } else if (`IntersectionObserver` in window) {
+          const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                const idx = parseInt(entry.target.getAttribute(`data-step`), 10);
+                if (!isNaN(idx)) activateBeat(idx);
+              }
+            });
+          }, { rootMargin: `-42% 0px -42% 0px`, threshold: 0 });
+          nodes.forEach(function (n) { io.observe(n); });
+        }
+      }
+
+      /* ─── SECTION 02: AI VELOCITY CHART & SIMULATOR ─── */
+      function initVelocityChart() {
+        const canvas = document.getElementById(`aiVelocityChart`);
+        if (!canvas || !window.Chart) return;
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        new window.Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: [
+              `Duplicación 2023–oct. 2025 (meses)`,
+              `Duplicación feb. 2026 (meses)`,
+              `Autorreplicación lab. inicial (%)`,
+              `Autorreplicación lab. feb. 2026 (%)`
+            ],
+            datasets: [
+              {
+                label: `Tiempo de duplicación (meses, menor = más rápido)`,
+                data: [8.0, 4.7, null, null],
+                backgroundColor: getToken(`--data-1`),
+                borderRadius: 4,
+                yAxisID: `yMonths`
+              },
+              {
+                label: `Éxito en prueba controlada de autorreplicación (%)`,
+                data: [null, null, 5, 62],
+                backgroundColor: getToken(`--data-4`),
+                borderRadius: 4,
+                yAxisID: `yPercent`
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: `bottom`,
+                labels: {
+                  font: { family: getToken(`--font-label`), size: 11 },
+                  color: getToken(`--on-surface`)
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: {
+                  font: { family: getToken(`--font-label`), size: 10 },
+                  color: getToken(`--on-surface-variant`)
+                },
+                grid: { display: false }
+              },
+              yMonths: {
+                type: `linear`,
+                position: `left`,
+                min: 0,
+                max: 10,
+                title: {
+                  display: true,
+                  text: `Meses por duplicación`,
+                  font: { family: getToken(`--font-label`), size: 11 },
+                  color: getToken(`--data-1`)
+                },
+                ticks: { color: getToken(`--data-1`) }
+              },
+              yPercent: {
+                type: `linear`,
+                position: `right`,
+                min: 0,
+                max: 80,
+                grid: { drawOnChartArea: false },
+                title: {
+                  display: true,
+                  text: `Tasa laboratorio (%)`,
+                  font: { family: getToken(`--font-label`), size: 11 },
+                  color: getToken(`--data-4`)
+                },
+                ticks: { color: getToken(`--data-4`) }
+              }
+            }
+          }
+        });
+      }
+
+      function updateVelocitySimulator() {
+        const rateEl = document.getElementById(`simRateSelect`);
+        const assetEl = document.getElementById(`simAssetSelect`);
+        const outEl = document.getElementById(`simOutput`);
+        if (!rateEl || !assetEl || !outEl) return;
+
+        const rate = parseFloat(rateEl.value);
+        const asset = assetEl.value;
+
+        const assets = {
+          cloud: {
+            label: `Software en la nube / pyme`,
+            renewalLabel: `Parches y migración: semanas a 6 meses`,
+            renewalMonths: 6,
+            attackPct: rate === 4.7 ? 92 : 68,
+            defensePct: 72,
+            summary: `Aunque el parcheo es más ágil que en industria pesada, la concentración de proveedores hace que un fallo compartido afecte a comercios, datáfonos y citas médicas en cuestión de horas (< 6 h en robo de credenciales según Google).`
+          },
+          coldchain: {
+            label: `Cadena de frío y refrigeración comercial`,
+            renewalLabel: `Renovación de equipos y accesos remotos: 2 a 5 años (24–60 meses)`,
+            renewalMonths: 36,
+            attackPct: rate === 4.7 ? 95 : 74,
+            defensePct: 30,
+            summary: `Como demostraron los ataques de octubre–noviembre de 2026 en Europa, no hace falta derribar la red eléctrica: basta explotar gestión remota conectada a internet. Renovar hardware disperso lleva años.`
+          },
+          ot: {
+            label: `Control industrial OT / energía`,
+            renewalLabel: `Sustitución física de controladores y subestaciones: 8 a 15 años (96–180 meses)`,
+            renewalMonths: 120,
+            attackPct: rate === 4.7 ? 98 : 80,
+            defensePct: 14,
+            summary: `Aquí radica la fractura de 2027: mientras el tiempo de tareas cibernéticas autónomas se duplica cada ${rate} meses, los sistemas industriales heredados (legacy) como los atacados en Polonia operan durante décadas.`
+          }
+        };
+
+        const item = assets[asset] || assets.coldchain;
+        const doublingsIn24M = (24 / rate).toFixed(1);
+
+        outEl.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs);">
+            <strong style="font-family: var(--font-headline); font-size: 1.15rem;">${item.label}</strong>
+            <span class="tag-chip is-alert">${doublingsIn24M} duplicaciones IA en 24 meses</span>
+          </div>
+          <div class="gap-bars">
+            <div class="gap-bar-row">
+              <div class="gap-bar-meta">
+                <span>Aceleración ofensiva / explotación de fallos</span>
+                <span>Duplicación cada ${rate} meses</span>
+              </div>
+              <div class="gap-track"><div class="gap-fill is-attack" style="width: ${item.attackPct}%;"></div></div>
+            </div>
+            <div class="gap-bar-row">
+              <div class="gap-bar-meta">
+                <span>Velocidad de renovación física y normativa</span>
+                <span>${item.renewalLabel}</span>
+              </div>
+              <div class="gap-track"><div class="gap-fill is-defense" style="width: ${item.defensePct}%;"></div></div>
+            </div>
+          </div>
+          <p style="font-size: 0.92rem; margin: 0;">${item.summary}</p>
+        `;
+      }
+
+      /* ─── SECTION 04: SPAIN STATISTICAL BLINDNESS ─── */
+      let spainChartInstance = null;
+
+      function renderSpainChart(viewKey) {
+        const canvas = document.getElementById(`spainChart`);
+        if (!canvas || !window.Chart) return;
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        const cfg = SPAIN_DATA[viewKey] || SPAIN_DATA.all;
+        const bgColors = cfg.colors.map(function (tok) { return getToken(tok); });
+        const useLog = viewKey !== `interior`;
+
+        if (spainChartInstance) {
+          spainChartInstance.destroy();
+        }
+
+        const valueLabelsPlugin = {
+          id: `spainValueLabels`,
+          afterDatasetsDraw: function (chart) {
+            const c = chart.ctx;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || !meta.data) return;
+            c.save();
+            c.font = `600 12px ` + getToken(`--font-label`);
+            c.fillStyle = getToken(`--on-surface`);
+            c.textAlign = `left`;
+            c.textBaseline = `middle`;
+            meta.data.forEach(function (bar, i) {
+              const raw = cfg.values[i];
+              const labelText = raw.toLocaleString(`es-ES`);
+              const xPos = Math.min(bar.x + 8, chart.chartArea.right - 58);
+              c.fillText(labelText, xPos, bar.y);
+            });
+            c.restore();
+          }
+        };
+
+        spainChartInstance = new window.Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: cfg.labels,
+            datasets: [{
+              label: `Volumen registrado en 2025`,
+              data: cfg.values,
+              backgroundColor: bgColors,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: `y`,
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: { right: 64 }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return `Registros 2025: ` + Number(context.raw).toLocaleString(`es-ES`);
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                type: useLog ? `logarithmic` : `linear`,
+                min: useLog ? 10 : 0,
+                max: useLog ? 500000 : 120,
+                title: {
+                  display: true,
+                  text: useLog ? `Escala logarítmica (permite comparar 90 frente a 237.028)` : `Incidentes en operadores críticos`,
+                  font: { family: getToken(`--font-label`), size: 10 },
+                  color: getToken(`--on-surface-variant`)
+                },
+                ticks: {
+                  font: { family: getToken(`--font-label`), size: 11 },
+                  color: getToken(`--on-surface-variant`),
+                  callback: function (value) {
+                    if (useLog && [10, 100, 1000, 10000, 100000].indexOf(value) === -1) return ``;
+                    return Number(value).toLocaleString(`es-ES`);
+                  }
+                }
+              },
+              y: {
+                ticks: {
+                  font: { family: getToken(`--font-body`), size: 12, weight: `600` },
+                  color: getToken(`--on-surface`)
+                },
+                grid: { display: false }
+              }
+            }
+          },
+          plugins: [valueLabelsPlugin]
+        });
+      }
+
+      function renderSpainDialectics(viewKey) {
+        const el = document.getElementById(`spainDialectics`);
+        if (!el) return;
+
+        const incibeBox = `
+          <div class="aside-box">
+            <span class="tag-chip">INCIBE · Tejido civil y esenciales</span>
+            <h4 style="margin: var(--space-xs) 0;">122.223 incidentes (+26 %) y 237.028 sistemas vulnerables</h4>
+            <p style="font-size: 0.93rem;">Registra además 401 incidentes en operadores esenciales e importantes. Refleja la exposición cotidiana de pymes, ayuntamientos, comercios y ciudadanía.</p>
+          </div>
+        `;
+        const interiorBox = `
+          <div class="aside-box">
+            <span class="tag-chip is-positive">Ministerio del Interior · Críticos</span>
+            <h4 style="margin: var(--space-xs) 0;">90 incidentes en operadores críticos (-43,8 %)</h4>
+            <p style="font-size: 0.93rem;">Contraargumento oficial: cada organismo mide su perímetro legal; Interior protege la seguridad nacional dura (presas, centrales) e INCIBE el tejido civil.</p>
+          </div>
+        `;
+        const forensicBox = `
+          <div class="figure-card is-forensic-bar">
+            <span class="index-num">RÉPLICA FORENSE (CARA B)</span>
+            <p style="font-size: 0.93rem; margin-top: var(--space-xs);">
+              Si dos organismos del mismo Estado publican curvas opuestas (+26 % frente a -43,8 %), ¿cómo evalúa el riesgo un autónomo o una pyme sin caer en pánico ni falsa calma? La vida diaria no se paraliza solo cuando cae una presa; se paraliza cuando caen datáfonos, citas médicas y comercios de barrio, justo donde la curva sube un 26 %.
+            </p>
+          </div>
+        `;
+
+        if (viewKey === `incibe`) {
+          el.innerHTML = incibeBox + forensicBox;
+        } else if (viewKey === `interior`) {
+          el.innerHTML = interiorBox + forensicBox;
+        } else {
+          el.innerHTML = incibeBox + interiorBox + forensicBox;
+        }
+      }
+
+      function setSpainView(viewKey) {
+        const map = {
+          all: `btnSpainAll`,
+          incibe: `btnSpainIncibe`,
+          interior: `btnSpainInterior`
+        };
+        Object.keys(map).forEach(function (k) {
+          const btn = document.getElementById(map[k]);
+          if (btn) {
+            const active = k === viewKey;
+            btn.classList.toggle(`is-active`, active);
+            btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+          }
+        });
+        renderSpainChart(viewKey);
+        renderSpainDialectics(viewKey);
+      }
+
+      /* ─── SECTION 05: 5 SCENARIOS INSPECTOR & TABLE ─── */
+      function renderScenarioTable(activeIdx) {
+        const tbody = document.getElementById(`scenarioTableBody`);
+        if (!tbody) return;
+        tbody.innerHTML = SCENARIOS.map(function (s, i) {
+          return `
+            <tr class="${i === activeIdx ? `is-highlighted` : ``}">
+              <td><strong>${s.tag}: ${s.name}</strong></td>
+              <td>${s.signal}</td>
+              <td>${s.street}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      function selectScenario(idx) {
+        SCENARIOS.forEach(function (_, i) {
+          const tab = document.getElementById(`scTab${i}`);
+          if (tab) tab.setAttribute(`aria-selected`, i === idx ? `true` : `false`);
+        });
+
+        const s = SCENARIOS[idx];
+        const insp = document.getElementById(`scenarioInspector`);
+        if (insp && s) {
+          insp.innerHTML = `
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <span class="tag-chip ${s.tagClass}">${s.tag}</span>
+              <h3 style="font-size: 1.4rem;">${s.name}</h3>
+            </div>
+            <div class="equal-grid">
+              <div class="aside-box">
+                <span class="index-num">SEÑAL VERIFICABLE (QUÉ VIGILAR)</span>
+                <p style="margin-top: var(--space-xs); font-weight: 600;">${s.signal}</p>
+                <p style="font-size: 0.92rem; color: var(--on-surface-variant);">${s.tech}</p>
+              </div>
+              <div class="figure-card is-accent-bar">
+                <span class="index-num">IMPACTO EN UN MARTES CUALQUIERA</span>
+                <p style="margin-top: var(--space-xs); font-weight: 600;">${s.street}</p>
+                <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin-top: var(--space-sm);"><strong>Ruido a descartar:</strong> ${s.noise}</p>
+              </div>
+            </div>
+          `;
+        }
+        renderScenarioTable(idx);
+      }
+
+      /* ─── SECTION 06: CARA B DILEMMAS ─── */
+      function selectDilemma(idx) {
+        DILEMMAS.forEach(function (_, i) {
+          const btn = document.getElementById(`dilBtn${i}`);
+          if (btn) {
+            const active = i === idx;
+            btn.classList.toggle(`is-active`, active);
+            btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+          }
+        });
+
+        const d = DILEMMAS[idx];
+        const panel = document.getElementById(`dilemmaPanel`);
+        if (panel && d) {
+          const listHtml = d.critics.map(function (c) {
+            return `<li style="margin-bottom: var(--space-sm);">${c}</li>`;
+          }).join(``);
+          panel.innerHTML = `
+            <div class="aside-box">
+              <span class="tag-chip is-positive">${d.officialLabel}</span>
+              <h4 style="margin: var(--space-sm) 0;">${d.title}</h4>
+              <p style="font-size: 0.96rem;">${d.official}</p>
+            </div>
+            <div class="figure-card is-forensic-bar">
+              <span class="tag-chip is-alert">${d.criticLabel}</span>
+              <ul style="margin: var(--space-sm) 0 0; padding-left: 1.2rem; font-size: 0.95rem;">
+                ${listHtml}
+              </ul>
+            </div>
+          `;
+        }
+      }
+
+      /* ─── IN-FLOW REVEAL (FIRES ONCE) ─── */
+      function setupReveals() {
+        const els = document.querySelectorAll(`.reveal-once`);
+        if (!(`IntersectionObserver` in window)) {
+          els.forEach(function (el) { el.classList.add(`is-visible`); });
+          return;
+        }
+        const io = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          });
+        }, { threshold: 0.08 });
+        els.forEach(function (el) { io.observe(el); });
+      }
+
+      /* ─── BOOT ─── */
+      document.addEventListener(`DOMContentLoaded`, function () {
+        initEuropeMap();
+        setupScrolly();
+        initVelocityChart();
+        updateVelocitySimulator();
+        setSpainView(`all`);
+        selectScenario(0);
+        selectDilemma(0);
+        setupReveals();
+      });
+  </script>
+</body>
+</html>
